@@ -326,7 +326,7 @@ def page_search(df):
         st.session_state["search_brand"] = pre[0]
         st.session_state["search_kw"] = pre[1]
 
-    kw = st.text_input("关键词（品牌 / 型号 / 车况 / 燃料）", key="search_kw")
+    kw = st.text_input("型号关键词（模糊匹配，如 civic / f-150）", key="search_kw")
     col1, col2, col3 = st.columns(3)
     brands = ["全部"] + sorted(df["manufacturer"].unique().tolist())
     brand = col1.selectbox("品牌", brands, key="search_brand")
@@ -341,11 +341,7 @@ def page_search(df):
     if cond != "全部":
         view = view[view["condition"] == cond]
     if kw:
-        mask = (view["manufacturer"].str.contains(kw, case=False, na=False)
-                | view["model"].str.contains(kw, case=False, na=False)
-                | view["condition"].str.contains(kw, case=False, na=False)
-                | view["fuel"].str.contains(kw, case=False, na=False))
-        view = view[mask]
+        view = view[view["model"].str.contains(kw, case=False, na=False)]
 
     view = view.reset_index(drop=True)
     view.insert(0, "序号", np.arange(1, len(view) + 1))
